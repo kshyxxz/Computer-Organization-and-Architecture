@@ -1,0 +1,36 @@
+A = input("Enter minuend (binary): ")
+B = input("Enter subtrahend (binary): ")
+
+def fullAdder(a, b, c):
+    s = a ^ b ^ c
+    carry = (a & b) | ((a ^ b) & c)
+    return s, carry
+
+def parallelAdder(aBin, bBin):
+    n = len(aBin)
+    cBit = 0
+    resultx = ""
+
+    for i in range(n - 1, -1, -1):
+        aBit = int(aBin[i])
+        bBit = int(bBin[i])
+        sumBit, carryBit = fullAdder(aBit, bBit, cBit)
+        resultx = str(sumBit) + resultx
+        cBit = carryBit
+
+    return cBit, resultx
+
+def complement(x):
+    comp = "".join("1" if bit == '0' else '0' for bit in x)
+    _, result = parallelAdder(comp, '0' * (len(x) - 1) + '1')
+    return result
+
+# Ensure equal length
+max_len = max(len(A), len(B))
+A = A.zfill(max_len)
+B = B.zfill(max_len)
+
+compB = complement(B)
+carry, result = parallelAdder(A, compB)
+
+print("Result (binary):", result)
